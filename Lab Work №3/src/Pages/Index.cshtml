@@ -1,0 +1,48 @@
+@page
+@model Bloom.Validation.Pages.IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Проверка формулировки</title>
+    <style>
+        body { max-width: 44rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui,sans-serif; color: #172230; }
+        label, select, textarea { display: block; }
+        label { margin-top: 1rem; font-weight: 600; }
+        select, textarea, button { font: inherit; padding: .45rem; }
+        textarea { width: 100%; box-sizing: border-box; }
+        button { margin-top: 1rem; }
+        .result { border-left: 4px solid #6b470b; background: #fff4dc; padding: 1rem; }
+        .ok { border-color: #216648; background: #ecf8ef; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Проверка формулировки</h1>
+    <form method="post" asp-page-handler="Check">
+        <label asp-for="SelectedLevel">Уровень таксономии Блума</label>
+        <select asp-for="SelectedLevel">
+            <option value="1">1. Запоминание</option>
+            <option value="2">2. Понимание</option>
+            <option value="3">3. Применение</option>
+            <option value="4">4. Анализ</option>
+            <option value="5">5. Оценивание</option>
+            <option value="6">6. Создание</option>
+        </select>
+        <label asp-for="FormulationText">Формулировка результата обучения</label>
+        <textarea asp-for="FormulationText" rows="4" maxlength="500" required></textarea>
+        <button type="submit">Проверить</button>
+    </form>
+    @if (Model.Result is { } result)
+    {
+        <p class="result @(result.IsCorrect ? "ok" : "")" role="status">@result.Message</p>
+    }
+    @if (Model.Error is { } error)
+    {
+        <p class="result" role="alert">@error</p>
+    }
+</main>
+</body>
+</html>
