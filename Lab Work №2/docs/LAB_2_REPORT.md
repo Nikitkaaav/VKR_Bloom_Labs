@@ -92,17 +92,30 @@ config:
   flowchart:
     htmlLabels: true
     wrappingWidth: 200
+    nodeSpacing: 85
+    rankSpacing: 80
 ---
 flowchart TB
+  teacher(["Преподаватель<br/>[Person]"])
+  manager(["Администратор базы знаний<br/>[Person]"])
+  customer(["Представитель ЦПЦО<br/>[Person]"])
+
   subgraph bloom["Помогатор · [System]"]
     web["Веб-приложение<br/>[Container: Web App]<br/>ASP.NET Core 8, Razor Pages"]
     ml["Пакетная обработка глаголов<br/>[Container: Batch]<br/>Python"]
     db[("База знаний<br/>[Container: Database]<br/>Microsoft SQL Server")]
+
     ml -->|HTTPS / REST · получить очередь и передать рекомендации| web
     web -->|SQL / TDS поверх TLS · чтение и запись| db
   end
 
+  teacher -->|HTTPS · составляет ПРО| web
+  manager -->|HTTPS · ведёт базу знаний| web
+  customer -.->|HTTPS · просмотр ПРО в перспективе| web
+
+  classDef actor fill:#eaf3fc,stroke:#45698c,color:#172638
   classDef container fill:#eaf3fc,stroke:#45698c,color:#172638
+  class teacher,manager,customer actor
   class web,ml,db container
 ```
 
@@ -138,10 +151,14 @@ config:
   flowchart:
     htmlLabels: true
     wrappingWidth: 180
-    nodeSpacing: 28
+    nodeSpacing: 46
     rankSpacing: 42
 ---
 flowchart TB
+  teacher(["Преподаватель<br/>[Person]"])
+  manager(["Администратор базы знаний<br/>[Person]"])
+  customer(["Представитель ЦПЦО<br/>[Person]"])
+
   subgraph web["Веб-приложение · ASP.NET Core 8"]
     pages["Интерфейс и обработчики<br/>[Component] Razor Pages, JavaScript<br/>FR-01–FR-10, FR-12"]
     compose["Сервис формулировок<br/>[Component] C#<br/>FR-02–FR-05"]
@@ -165,13 +182,21 @@ flowchart TB
     batch -->|чтение очереди и меток<br/>запись рекомендаций| repo
     client -->|вызов обработки очереди| batch
   end
+
   db[("База знаний<br/>[ContainerDb] SQL Server")]
   ml["Пакетная обработка глаголов<br/>[Container] Python"]
+
   repo -->|SQL / TDS поверх TLS| db
   ml -->|HTTPS / REST · получить очередь и передать рекомендации| client
 
-  classDef component fill:#eaf3fc,stroke:#45698c,color:#172638
-  classDef container fill:#ecedf0,stroke:#6b7683,color:#172638
+  teacher -->|HTTPS · составляет ПРО| pages
+  manager -->|HTTPS · ведёт базу знаний| pages
+  customer -.->|HTTPS · просмотр ПРО в перспективе| pages
+
+  classDef actor fill:#eaf3fc,stroke:#45698c,color:#172638
+  classDef component fill:#f5faff,stroke:#7399bb,color:#172638
+  classDef container fill:#eaf3fc,stroke:#45698c,color:#172638
+  class teacher,manager,customer actor
   class pages,compose,rules,export,admin,notify,repo,batch,client component
   class db,ml container
 ```
@@ -212,11 +237,13 @@ config:
   flowchart:
     htmlLabels: true
     wrappingWidth: 180
-    nodeSpacing: 28
+    nodeSpacing: 46
     rankSpacing: 42
 ---
 flowchart TB
+  manager(["Администратор базы знаний<br/>[Person]"])
   web["Веб-приложение<br/>[Container] ASP.NET Core 8"]
+
   subgraph ml["Пакетная обработка глаголов · Python"]
     api["Управление пакетным запуском<br/>[Component] Python<br/>FR-11"]
     batch["Сервис классификации пакета<br/>[Component] Python<br/>FR-11"]
@@ -225,6 +252,7 @@ flowchart TB
     training["Сервис дообучения<br/>[Component] Python / модель семейства BERT (вариант ТЗ)<br/>FR-11"]
     repo["Репозиторий модели<br/>[Component] Python<br/>FR-11"]
     response["Клиент очереди модерации<br/>[Component] Python / HTTPS<br/>FR-11"]
+
     api -->|вызов классификации| batch
     api -->|вызов дообучения| training
     batch -->|нормализация лексики| normalize
@@ -233,12 +261,16 @@ flowchart TB
     training -->|подготовка размеченных данных| normalize
     training -->|чтение и сохранение модели| repo
     batch -->|передача результата в процессе| response
+    api -->|запрос входных данных| response
   end
-  api -->|запрос входных данных| response
-  response -->|HTTPS / REST · чтение пакета и запись рекомендаций| web
 
-  classDef component fill:#eaf3fc,stroke:#45698c,color:#172638
-  classDef container fill:#ecedf0,stroke:#6b7683,color:#172638
+  response -->|HTTPS / REST · чтение пакета и запись рекомендаций| web
+  manager -->|HTTPS · проверяет рекомендации| web
+
+  classDef actor fill:#eaf3fc,stroke:#45698c,color:#172638
+  classDef component fill:#f5faff,stroke:#7399bb,color:#172638
+  classDef container fill:#eaf3fc,stroke:#45698c,color:#172638
+  class manager actor
   class api,batch,normalize,model,training,repo,response component
   class web container
 ```
